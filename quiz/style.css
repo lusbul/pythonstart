@@ -27,3 +27,9 @@ main{max-width:1080px;margin:auto;padding:1.4rem 1.2rem 2rem}.hero{position:rela
 .profile-footer{margin-top:1.25rem}.bar{flex-wrap:wrap}.bar .row{gap:.28rem .7rem}.bar .plain{font-size:.9rem}.bar .brand{white-space:nowrap}
 @media(max-width:400px){.bar{gap:.1rem .4rem}.bar .row{gap:.15rem .42rem}.bar .plain{font-size:.82rem}.bar .brand{font-size:.94rem}}
 .profile-current{overflow-wrap:anywhere;margin:.75rem 0 0}
+
+/* Legible code and answer values, independently of the browser's monospace defaults. */
+.play .terminal pre,.play .output pre{font-size:clamp(1.03rem,2.6vw,1.24rem);line-height:1.58}
+.play .answers .ans{min-height:3.15rem}
+.play .answers .ans code{font-family:ui-monospace,Consolas,monospace;font-size:clamp(1.04rem,2.65vw,1.23rem);font-weight:650;line-height:1.42}
+.play .answers .letter{font-size:1.02rem}
