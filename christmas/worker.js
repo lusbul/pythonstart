@@ -1,0 +1,71 @@
+const SOURCES=['https://cdn.jsdelivr.net/pyodide/v0.27.7/full/','https://fastly.jsdelivr.net/pyodide/v0.27.7/full/','https://unpkg.com/pyodide@0.27.7/'];
+let engine;
+const setup=String.raw`
+import ast, builtins, contextlib, io, json, random, types
+
+def classroom_run(source, scenario_json):
+    scenario=json.loads(scenario_json)
+    tree=ast.parse(source, filename="christmas.py")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+            raise ValueError("У цьому редакторі доступні лише звичайні навчальні атрибути.")
+        if isinstance(node, ast.Name) and node.id.startswith("__"):
+            raise ValueError("Службові імена в цьому редакторі недоступні.")
+    fixed=scenario.get("wind")
+    used=[]
+    def randint(a,b):
+        used.append([a,b])
+        return max(a,min(b,fixed)) if fixed is not None else random.randint(a,b)
+    random_view=types.SimpleNamespace(randint=randint,choice=random.choice)
+    def guarded_import(name,globals=None,locals=None,fromlist=(),level=0):
+        if not level and name=="random":
+            return random_view
+        raise ImportError("Для цієї вправи доступний імпорт random.")
+    answers=iter(scenario.get("input", []))
+    prompts=[]
+    def classroom_input(prompt=""):
+        prompts.append(str(prompt))
+        try:
+            answer=next(answers)
+        except StopIteration:
+            raise EOFError("Додайте ще одну відповідь у поле «Вхідні дані».")
+        print(str(prompt)+answer)
+        return answer
+    safe_names=("print","range","len","str","int","float","bool","list","tuple","dict","set","min","max","sum","abs","round","enumerate","zip","sorted","reversed","ord","chr","any","all","isinstance","type","ValueError","IndexError","Exception")
+    allowed={k:getattr(builtins,k) for k in safe_names}
+    allowed.update(input=classroom_input,__import__=guarded_import)
+    ns={"__builtins__":allowed,"__name__":"__main__"}
+    class Console(io.StringIO):
+        def write(self,s):
+            if self.tell()+len(s)>12000:
+                raise ValueError("Забагато виведення. Перевірте умову циклу.")
+            return super().write(s)
+    out=Console()
+    error=""
+    functions={}
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compile(tree,"christmas.py","exec"),ns,ns)
+        if scenario.get("function_tests") and callable(ns.get("after_wind")):
+            functions["after_wind"]=[ns["after_wind"](6,2),ns["after_wind"](0,2)]
+    except Exception as exc:
+        error=type(exc).__name__ + ": " + str(exc)
+    values={k:ns.get(k) for k in ("glow","tries","secret","clue","found") if isinstance(ns.get(k),(str,int,list))}
+    return json.dumps(dict(output=out.getvalue(),error=error,values=values,functions=functions,prompts=prompts,randint=used,defs=[n.name for n in tree.body if isinstance(n,ast.FunctionDef)],hasfor=any(isinstance(n,ast.For) for n in ast.walk(tree)),haswhile=any(isinstance(n,ast.While) for n in ast.walk(tree))),ensure_ascii=False,default=str)
+`;
+self.onmessage=async ({data})=>{
+  try {
+    engine ||= (async()=>{
+      for(const base of SOURCES){
+        try{importScripts(base+'pyodide.js');const py=await loadPyodide({indexURL:base});py.runPython(setup);return py;}catch{}
+      }
+      throw new Error('Не вдалося завантажити Python. Перевірте інтернет і спробуйте ще раз.');
+    })();
+    const py=await engine; self.postMessage({ready:true});
+    const run=py.globals.get('classroom_run');
+    try { self.postMessage({results:data.tests.map(t=>JSON.parse(run(data.code,JSON.stringify(t))))}); }
+    finally {run.destroy();}
+  } catch(e) {
+    self.postMessage({error:String(e).split('\n').filter(Boolean).slice(-2).join(' ').slice(0,450)});
+  }
+};

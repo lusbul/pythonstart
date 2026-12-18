@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Різдвяна майстерня Буча • Python Start</title>
+<meta name="description" content="Одинадцять інтерактивних етапів: від ASCII-вивіски до різдвяної гри з функціями Python.">
+<link rel="stylesheet" href="style.css"></head>
+<body><main>
+<nav aria-label="Навігація курсу"><a href="../">← Python Start</a></nav>
+<header class="hero"><div><p class="eyebrow">РІЗДВЯНА ПРИГОДА З PYTHON</p><h1>Різдвяна майстерня Буча</h1>
+<p>Зірка згасла. Запаліть ліхтар, розгадайте записку й поверніть її. Від першого <code>print()</code> до гри з функціями в <strong>одному файлі</strong>.</p>
+<a class="button gold" href="#practice">До майстерні ↓</a></div>
+<img src="./buch.webp" width="520" height="650" alt="Кіт Буч з ліхтарем під золотою різдвяною зіркою"></header>
+<section class="path" aria-labelledby="path-title"><div class="spread"><h2 id="path-title">Стежка пригоди</h2><strong id="count">0 / 11</strong></div><progress id="progress" value="0" max="11" aria-label="Виконано етапів"></progress><ol id="steps" aria-label="Етапи"></ol>
+<p class="small">На наступному етапі ваш код залишається. Прогрес зберігається в цьому браузері.</p></section>
+<section id="practice" class="work" aria-labelledby="task-title">
+<div class="task"><p class="eyebrow" id="stage"></p><h2 id="task-title" tabindex="-1"></h2><p id="story"></p><p id="task"></p>
+<fieldset id="prediction"><legend id="question"></legend><div id="choices"></div><p id="feedback" class="small" role="status"></p></fieldset>
+<section id="ai" class="extra" hidden><h3>Вайбкодінг або власний ескіз</h3><p id="prompt"></p><button type="button" id="copy-prompt">Копіювати запит для ШІ</button>
+<label for="logo">Ваші команди print() з ASCII-логотипом</label>
+<textarea id="logo" spellcheck="false" rows="3" placeholder='print("< * >")'></textarea>
+<button type="button" id="insert-logo">Вставити мій логотип</button>
+<p class="small">До 3 рядків, лише print() із текстом. Без ШІ можна використати заготовку.</p></section>
+<details id="help"><summary>Підказка до коду</summary><p id="hint"></p><pre id="sample"></pre><button id="scaffold" type="button">Додати заготовку в мій код</button></details>
+</div>
+<div class="workspace">
+<label for="code" class="editor-title"><strong>Редактор Python</strong><code>christmas.py</code></label>
+<textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" rows="18"></textarea>
+<label for="stdin">Вхідні дані для <code>input()</code> <span class="small">Одна відповідь у рядку</span></label>
+<textarea id="stdin" rows="4" spellcheck="false"></textarea>
+<p id="inputtip" class="small"></p>
+<div class="actions"><button id="run" type="button" class="gold">▶ Запустити Python</button><button id="grade" type="button" class="green">Перевірити етап</button><button id="stop" type="button" hidden>Зупинити</button></div>
+<p id="status" role="status"></p><p class="outlabel" id="output-label">Консоль</p><pre id="output" tabindex="0" aria-labelledby="output-label">Тут з’явиться результат запуску.</pre>
+<div class="actions end"><button id="download" type="button">Завантажити .py</button><button id="undo" type="button" disabled>Скасувати вставку</button><button id="next" type="button" class="gold" disabled>Далі →</button></div>
+</div>
+</section>
+<section id="finish" class="finish" hidden><p class="eyebrow">ПРИГОДУ ЗАВЕРШЕНО</p><h2>Зірка Буча знову світить ✦</h2><p>Ви створили гру й перевірили її до та після перероблення. Яку частину коду вам тепер найпростіше пояснити?</p>
+<label for="reflection">Коротка рефлексія</label><textarea id="reflection" rows="3" placeholder="Тепер я можу пояснити, як…"></textarea>
+<p id="reflection-print" class="print-only"></p><div class="actions"><button type="button" id="print-result">Зберегти результат у PDF</button><button type="button" id="final-download">Завантажити мою гру .py</button></div>
+</section>
+<footer><p>Python Start • Різдвяна майстерня Буча</p><button type="button" id="reset">Почати знову</button></footer>
+</main><script src="missions.js" defer></script><script src="app.js" defer></script></body></html>
