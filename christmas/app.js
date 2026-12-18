@@ -151,7 +151,8 @@ const lose=r=>has(r,'Зірку не знайдено.');
 const finds=(r,star)=>JSON.stringify(r.values.found)===JSON.stringify(star?['ліхтар','зірка']:['ліхтар']);
 const picture=r=>{
   const ls=lines(r),i=ls.findIndex(l=>l.includes('Скринька відкрита'));
-  return i>=0&&ls.slice(i+1).some(l=>/^[\x20-\x7e]+$/.test(l)&&/[*+<>/\\()]/.test(l));
+  const end=ls.findIndex((l,j)=>j>i&&l.startsWith('Знахідки:'));
+  return i>=0&&end>i&&ls.slice(i+1,end).some(l=>l.trim().length>0&&/^[\x20-\x7e]+$/.test(l));
 };
 const suites=[
   [[{input:[]}],([a])=>lines(a).length>=4&&lines(a).slice(0,3).every(l=>/^[\x20-\x7e]+$/.test(l))&&lines(a).slice(0,3).some(l=>l.includes('*')), 'Потрібні три рядки ASCII-малюнка зі зірочкою * і рядок назви.'],
