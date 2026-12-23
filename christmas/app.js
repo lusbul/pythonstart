@@ -39,14 +39,14 @@ function choiceMarkup(){
     b.onclick=()=>{s.answers[s.index]=k;save();choiceMarkup();$('choices').children[k].focus();};
     return b;
   }));
-  $('feedback').textContent=a==null?'':a===m.correct?'Так! Тепер перевірте цю ідею в коді.':'Спробуйте ще раз. '+m.hint;
+  $('feedback').textContent=a==null?'':a===m.correct?'Так! Можете продовжити роботу з кодом.':'Підказка: '+m.hint;
   $('feedback').className='small '+(a==null?'':a===m.correct?'good':'bad');
 }
 function openStage(i,focus=false){
   s.index=i;const m=MISSIONS[i];
   $('stage').textContent='ЕТАП '+String(i+1).padStart(2,'0')+' / '+MISSIONS.length;
   $('task-title').textContent=m.title;$('story').textContent=m.story;$('task').textContent=m.task;
-  $('question').textContent=(i===MISSIONS.length-1?'Самоперевірка (необов’язково): ':'')+m.q;$('hint').textContent=m.hint;$('sample').textContent=m.sample;
+  $('question').textContent='Самоперевірка (необов’язково): '+m.q;$('hint').textContent=m.hint;$('sample').textContent=m.sample;
   $('help').open=false;$('ai').hidden=i!==8;$('code').value=s.code;$('stdin').value=s.inputs[i]??m.stdin;
   $('reflection').value=s.reflection;
   $('inputtip').textContent=i===0?'Для вивіски вхідні дані не потрібні.':'Використовуйте ціле число від 0 до 5 для свічок. Порожній рядок між відповідями означає натискання Enter.';
@@ -139,34 +139,6 @@ $('next').onclick=()=>{
   if(s.index===MISSIONS.length-1){$('finish').hidden=false;$('finish').scrollIntoView({block:'center'});$('reflection').focus();return;}
   openStage(s.index+1,true);
 };
-const inp=(candles,...answers)=>({input:['Оля',String(candles),...answers],wind:2});
-const success=()=>inp(3,'зірка');
-const fail=()=>inp(3,'сніг','ніч','кіт');
-const noLight=()=>inp(0);
-const normalized=()=>inp(3,'','  ЗІРКА  ');
-const has=(r,l)=>r.output.includes(l);
-const lines=r=>r.output.trimEnd().split('\n');
-const win=r=>has(r,'Скринька відкрита!');
-const lose=r=>has(r,'Зірку не знайдено.');
-const finds=(r,star)=>JSON.stringify(r.values.found)===JSON.stringify(star?['ліхтар','зірка']:['ліхтар']);
-const picture=r=>{
-  const ls=lines(r),i=ls.findIndex(l=>l.includes('Скринька відкрита'));
-  const end=ls.findIndex((l,j)=>j>i&&l.startsWith('Знахідки:'));
-  return i>=0&&end>i&&ls.slice(i+1,end).some(l=>l.trim().length>0&&/^[\x20-\x7e]+$/.test(l));
-};
-const suites=[
-  [[{input:[]}],([a])=>lines(a).length>=4&&lines(a).slice(0,3).every(l=>/^[\x20-\x7e]+$/.test(l))&&lines(a).slice(0,3).some(l=>l.includes('*')), 'Потрібні три рядки ASCII-малюнка зі зірочкою * і рядок назви.'],
-  [[inp(3),inp(1)],([a,b])=>a.values.glow===6&&b.values.glow===2&&has(a,'заряд')&&has(a,'Оля'), 'Перевірте glow = candles * 2 і виведення імені та заряду.'],
-  [[inp(0),inp(1),inp(3)],rs=>rs.every((r,i)=>r.values.glow===[0,2,6][i])&&new Set(rs.map(r=>lines(r).at(-1).trim().replace(/\d+/g,'#').toLowerCase())).size===3,'Для 0, 1 і 3 свічок перевірте заряд і три різні повідомлення про стан ліхтаря.'],
-  [[inp(3),inp(0)],([a,b])=>a.values.glow===4&&b.values.glow===0&&a.randint.some(x=>x[0]===0&&x[1]===2),'За вітру 2 залишок після 3 свічок дорівнює 4, після 0 свічок — 0.'],
-  [[inp(3)],([a])=>a.hasfor&&lines(a).includes('****'),'За залишку 4 потрібен цикл for, який виводить **** одним рядком.'],
-  [[success(),fail(),noLight()],([a,b,c])=>a.haswhile&&win(a)&&a.prompts.length===3&&lose(b)&&b.values.tries===0&&lose(c)&&c.prompts.length===2,'Перевірте успіх, три помилки, а також відсутність запиту слова без світла.'],
-  [[normalized(),fail()],([a,b])=>a.values.clue==='акріз'&&a.values.secret==='зірка'&&win(a)&&a.values.tries===3&&lose(b),'Перевірте зріз записки, strip().lower() і continue для порожньої відповіді.'],
-  [[success(),fail()],([a,b])=>finds(a,true)&&finds(b,false),'Додавайте зірку до списку лише після правильної відповіді.'],
-  [[success(),fail()],([a,b])=>picture(a)&&!picture(b)&&finds(a,true)&&finds(b,false),'Після успіху очікується ASCII-малюнок між повідомленням про скриньку та знахідками. Після невдачі він не потрібен.'],
-  [[success()],([a])=>a.defs.includes('show_intro')&&lines(a).slice(0,3).some(l=>l.includes('*'))&&lines(a).filter(l=>l.includes('Майстерня Буча')).length<=1&&win(a)&&picture(a),'Визначте й викличте show_intro(). Вивіска має з’явитися один раз, а гра має завершитися.'],
-  [[{...normalized(),function_tests:true},fail(),noLight()],([a,b,c])=>JSON.stringify(a.functions.after_wind)==='[4,0]'&&a.values.glow===4&&win(a)&&picture(a)&&finds(a,true)&&lose(b)&&finds(b,false)&&lose(c)&&finds(c,false),'Перевірте return в after_wind(), виклик функції в грі та всі три фінальні сценарії.']
-];
 function finishWorker(message,kind='bad'){
   if(worker)worker.terminate();
   worker=null;loaded=false;pending=null;clearTimeout(timer);busy=false;
@@ -190,30 +162,25 @@ function execute(code,tests){
     }catch(e){reject(e);}
   });
 }
-async function run(grade){
+async function run(){
   if(busy)return;
-  if(!s.code.trim()||s.code.length>15000){say('Додайте код до редактора. Максимум 15 000 символів.','bad');return;}
-  const i=s.index,code=s.code,finalStage=i===suites.length-1;
-  if(grade&&!finalStage&&s.answers[i]!==MISSIONS[i].correct){say('Спершу дайте правильну відповідь на коротке запитання зліва.','bad');return;}
+  if(!s.code.split('\n').some(line=>line.trim()&&!line.trim().startsWith('#'))||s.code.length>15000){say('Додайте код до редактора. Максимум 15 000 символів.','bad');return;}
+  const i=s.index,code=s.code;
   busy=true;paintProgress();syncButtons();say(loaded?'Виконую код…':'Завантажую Python для першого запуску…');
-  const [tests,predicate,tip]=suites[i];
   function completed(){
     clearTimeout(timer);pending=null;busy=false;paintProgress();syncButtons();
   }
   try{
-    const res=await execute(code,grade&&!finalStage?tests:[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n')}]);
-    $('output').textContent=res.map((r,j)=>(grade&&res.length>1?'Перевірка '+(j+1)+'\n':'')+(r.output||'(без виведення)')+(r.error?'\n'+r.error:'')).join('\n\n');
+    const res=await execute(code,[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n')}]);
+    $('output').textContent=res.map(r=>(r.output||'(без виведення)')+(r.error?'\n'+r.error:'')).join('\n\n');
     if(res.some(r=>r.error)){say('Виправте помилку, показану в консолі.','bad');completed();return;}
-    if(!grade){say('Код виконано. Для зарахування натисніть «Перевірити етап».','good');completed();return;}
-    if(!finalStage&&!predicate(res)){say(tip,'bad');completed();return;}
-    if(s.code!==code||(!finalStage&&s.answers[i]!==MISSIONS[i].correct)){say('Код або відповідь змінилися під час запуску. Перевірте ще раз.','bad');completed();return;}
-    if(i===8&&!s.done.includes(9))s.before=code;
+    if(s.code!==code){say('Код змінився під час запуску. Запустіть ще раз.','bad');completed();return;}
     if(!s.done.includes(i))s.done.push(i);
     if(s.done.length===MISSIONS.length)$('finish').hidden=false;
-    say(i===suites.length-1?'Програма виконалась без помилок! Зірка Буча світить.':'Етап пройдено. Ваш код переходить далі.','good');
+    say(i===MISSIONS.length-1?'Програма виконалась без помилок! Зірка Буча світить.':'Код працює! Етап зараховано. Натисніть «Далі».','good');
     save();completed();
   }catch(e){finishWorker(e.message||'Помилка виконання.');}
 }
-$('run').onclick=()=>run(false);$('grade').onclick=()=>run(true);
+$('run').onclick=run;$('grade').onclick=run;
 $('stop').onclick=()=>{if(pending)pending.reject(new Error('Виконання зупинено. Код залишився в редакторі.'));};
 openStage(s.index);
