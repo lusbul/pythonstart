@@ -46,7 +46,7 @@ function openStage(i,focus=false){
   s.index=i;const m=MISSIONS[i];
   $('stage').textContent='ЕТАП '+String(i+1).padStart(2,'0')+' / '+MISSIONS.length;
   $('task-title').textContent=m.title;$('story').textContent=m.story;$('task').textContent=m.task;
-  $('question').textContent=m.q;$('hint').textContent=m.hint;$('sample').textContent=m.sample;
+  $('question').textContent=(i===MISSIONS.length-1?'Самоперевірка (необов’язково): ':'')+m.q;$('hint').textContent=m.hint;$('sample').textContent=m.sample;
   $('help').open=false;$('ai').hidden=i!==8;$('code').value=s.code;$('stdin').value=s.inputs[i]??m.stdin;
   $('reflection').value=s.reflection;
   $('inputtip').textContent=i===0?'Для вивіски вхідні дані не потрібні.':'Використовуйте ціле число від 0 до 5 для свічок. Порожній рядок між відповідями означає натискання Enter.';
@@ -193,31 +193,24 @@ function execute(code,tests){
 async function run(grade){
   if(busy)return;
   if(!s.code.trim()||s.code.length>15000){say('Додайте код до редактора. Максимум 15 000 символів.','bad');return;}
-  const i=s.index,code=s.code;
-  if(grade&&s.answers[i]!==MISSIONS[i].correct){say('Спершу дайте правильну відповідь на коротке запитання зліва.','bad');return;}
+  const i=s.index,code=s.code,finalStage=i===suites.length-1;
+  if(grade&&!finalStage&&s.answers[i]!==MISSIONS[i].correct){say('Спершу дайте правильну відповідь на коротке запитання зліва.','bad');return;}
   busy=true;paintProgress();syncButtons();say(loaded?'Виконую код…':'Завантажую Python для першого запуску…');
   const [tests,predicate,tip]=suites[i];
   function completed(){
     clearTimeout(timer);pending=null;busy=false;paintProgress();syncButtons();
   }
   try{
-    const res=await execute(code,grade?tests:[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n')}]);
+    const res=await execute(code,grade&&!finalStage?tests:[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n')}]);
     $('output').textContent=res.map((r,j)=>(grade&&res.length>1?'Перевірка '+(j+1)+'\n':'')+(r.output||'(без виведення)')+(r.error?'\n'+r.error:'')).join('\n\n');
     if(res.some(r=>r.error)){say('Виправте помилку, показану в консолі.','bad');completed();return;}
     if(!grade){say('Код виконано. Для зарахування натисніть «Перевірити етап».','good');completed();return;}
-    if(!predicate(res)){say(tip,'bad');completed();return;}
-    if(i===suites.length-1&&s.before){
-      clearTimeout(timer);pending=null;
-      const baseline=await execute(s.before,tests);
-      if(baseline.some(r=>r.error)||!res.every((r,j)=>r.output===baseline[j].output)){
-        say('Після функцій текст гри змінився. Збережіть попередню поведінку й повторіть перевірку.','bad');completed();return;
-      }
-    }
-    if(s.code!==code||s.answers[i]!==MISSIONS[i].correct){say('Код або відповідь змінилися під час запуску. Перевірте ще раз.','bad');completed();return;}
+    if(!finalStage&&!predicate(res)){say(tip,'bad');completed();return;}
+    if(s.code!==code||(!finalStage&&s.answers[i]!==MISSIONS[i].correct)){say('Код або відповідь змінилися під час запуску. Перевірте ще раз.','bad');completed();return;}
     if(i===8&&!s.done.includes(9))s.before=code;
     if(!s.done.includes(i))s.done.push(i);
     if(s.done.length===MISSIONS.length)$('finish').hidden=false;
-    say(i===suites.length-1?'Гру перевірено! Зірка Буча світить.':'Етап пройдено. Ваш код переходить далі.','good');
+    say(i===suites.length-1?'Програма виконалась без помилок! Зірка Буча світить.':'Етап пройдено. Ваш код переходить далі.','good');
     save();completed();
   }catch(e){finishWorker(e.message||'Помилка виконання.');}
 }
