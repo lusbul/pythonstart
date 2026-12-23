@@ -212,13 +212,11 @@ async function run(){
     clearTimeout(timer);pending=null;busy=false;paintProgress();syncButtons();
   }
   try{
-    const refs=s.done.includes(i)?[]:[s.references?.[i],s.entries?.[i]].filter(v=>typeof v==='string'&&v.length<=15000);
-    let fragment='';
-    if(!s.done.includes(i)&&i<6)fragment=i===3?MISSIONS[i].sample.split('\n').slice(2).join('\n'):MISSIONS[i].sample;
-    const res=await execute(code,[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n'),hint_refs:refs,hint_fragment:fragment}]);
+    const refs=s.done.includes(i)?[]:[s.references?.[i],s.entries?.[i],completeExample(i)].filter(v=>typeof v==='string'&&v.length<=15000);
+    const res=await execute(code,[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n'),hint_refs:refs}]);
     $('output').textContent=res.map(r=>(r.output||'(без виведення)')+(r.error?'\n'+r.error:'')).join('\n\n');
     if(res.some(r=>r.error)){say('Виправте помилку, показану в консолі.','bad');completed();return;}
-    if(!s.done.includes(i)&&res.some(r=>r.same_hint)){say('Код працює! Додайте власну зміну до заготовки: наприклад, змініть повідомлення, малюнок або додайте команду. Потім запустіть ще раз.','bad');completed();return;}
+    if(!s.done.includes(i)&&res.some(r=>r.same_hint)){say('Код працює! Додайте власну зміну в будь-якому місці програми: наприклад, змініть повідомлення, малюнок або додайте команду. Потім запустіть ще раз.','bad');completed();return;}
     if(s.code!==code){say('Код змінився під час запуску. Запустіть ще раз.','bad');completed();return;}
     if(!s.done.includes(i))s.done.push(i);
     if(s.done.length===MISSIONS.length)$('finish').hidden=false;
