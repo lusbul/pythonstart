@@ -10,13 +10,14 @@ $('prompt').textContent=promptText;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}};
 const say=(msg,kind='')=>{$('status').textContent=msg;$('status').className=kind;};
 const tidy=t=>t.replace(/\r\n?/g,'\n').trimEnd();
+const MINI=[["Майстерня Буча","Напишіть власну назву майстерні","Наприклад: Майстерня зірок"],["заряд:","Змініть підпис заряду","Наприклад: Енергія:"],["Світла багато!","Змініть повідомлення про великий заряд","Наприклад: Ліхтар сяє!"],["Вітер:","Змініть повідомлення про вітер","Наприклад: Порив вітру:"],["*","Оберіть інший символ для вогників","Наприклад: +"],["Спроб лишилось:","Змініть повідомлення про спроби","Наприклад: Залишилося спроб:"],["Записка:","Змініть підпис секретної записки","Наприклад: Таємне послання:"],["Знахідки:","Змініть назву списку знахідок","Наприклад: Мої скарби:"],["( o.o )","Змініть мордочку ASCII-котика","Наприклад: ( ^.^ )"],["Майстерня Буча","Змініть назву, яку виводить функція","Наприклад: Майстерня друзів"],["Залишок:","Змініть підпис результату обчислення","Наприклад: Залишок світла:"]];
 const marker=i=>'# Етап '+(i+1);
 const append=(code,i,fragment)=>tidy(code)+'\n\n'+marker(i)+'\n'+fragment+'\n';
 function syncButtons(){
   const passed=s.done.includes(s.index);
   $('next').disabled=busy||!passed;
   $('next').textContent=s.index===MISSIONS.length-1?'Мій результат →':'Далі →';
-  for(const id of ['run','grade','scaffold','insert-logo'])$(id).disabled=busy;
+  for(const id of ['run','grade','scaffold','insert-logo','full-example','apply-mini'])$(id).disabled=busy;
   $('stop').hidden=!busy;
   $('undo').disabled=busy||!undo;
 }
@@ -55,6 +56,7 @@ function openStage(i,focus=false){
   $('stage').textContent='ЕТАП '+String(i+1).padStart(2,'0')+' / '+MISSIONS.length;
   $('task-title').textContent=m.title;$('story').textContent=m.story;$('task').textContent=m.task;
   $('question').textContent='Самоперевірка (необов’язково): '+m.q;$('hint').textContent=m.hint;$('sample').textContent=m.sample;
+  const [target,guide,placeholder]=MINI[i];$('mini-guide').textContent=guide+'.';$('mini-change').value='';$('mini-change').placeholder=placeholder;
   $('help').open=false;$('ai').hidden=i!==8;$('code').value=s.code;$('stdin').value=s.inputs[i]??m.stdin;
   $('reflection').value=s.reflection;
   $('inputtip').textContent=i===0?'Для вивіски вхідні дані не потрібні.':'Використовуйте ціле число від 0 до 5 для свічок. Порожній рядок між відповідями означає натискання Enter.';
@@ -107,6 +109,36 @@ function autofill(i,code){
   }
   return null;
 }
+function completeExample(i){
+  let code=initial().code;
+  for(let step=0;step<=i;step++){
+    const next=autofill(step,code);
+    if(!next)throw Error('Не вдалося підготувати повний приклад.');
+    code=next;
+  }
+  return code;
+}
+$('full-example').onclick=()=>{
+  try{
+    const i=s.index,code=completeExample(i);
+    s.references ||= {};s.references[i]=code;
+    setCode(code);
+    $('stdin').value=MISSIONS[i].stdin;s.inputs[i]=MISSIONS[i].stdin;save();
+    say('Готовий приклад вставлено. Впишіть власний текст або змініть код у редакторі.','good');
+    $('mini-change').focus();
+  }catch(e){say(e.message,'bad');}
+};
+$('apply-mini').onclick=()=>{
+  const i=s.index,[target,guide]=MINI[i],replacement=$('mini-change').value.trim();
+  if(!replacement||replacement===target){say('Впишіть інший власний текст або символ.','bad');return;}
+  let code=s.code,needle=JSON.stringify(target);
+  if(!code.includes(needle)){
+    say('Не знайдено цей рядок у вашому коді. Змініть текст вручну або вставте повний приклад.','bad');return;
+  }
+  code=code.replace(needle,()=>JSON.stringify(replacement));
+  setCode(code);
+  run();
+};
 function logoPatch(code,logo){
   if(!logo.includes('print('))return null;
   let result=code.replace(/^([ \t]*)# Початок логотипа\n[\s\S]*?^\1# Кінець логотипа\n?/m,'');
