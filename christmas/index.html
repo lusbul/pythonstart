@@ -2,7 +2,7 @@
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Різдвяна майстерня Буча • Python Start</title>
 <meta name="description" content="Одинадцять інтерактивних етапів: від ASCII-вивіски до різдвяної гри з функціями Python.">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="group-tree.css"></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="group-tree.css?v=reward-20261223"></head>
 <body><main>
 <nav aria-label="Навігація курсу"><a href="../">← Python Start</a></nav>
 <header class="hero"><div><p class="eyebrow">РІЗДВЯНА ПРИГОДА З PYTHON</p><h1>Різдвяна майстерня Буча</h1>
@@ -33,12 +33,15 @@
 </div>
 </section>
 <section id="finish" class="finish" hidden><p class="eyebrow">ПРИГОДУ ЗАВЕРШЕНО</p><h2>Зірка Буча знову світить ✦</h2><p>Ви створили гру й перевірили її до та після перероблення. Яку частину коду вам тепер найпростіше пояснити?</p>
-<label for="reflection">Коротка рефлексія</label><textarea id="reflection" rows="3" placeholder="Тепер я можу пояснити, як…"></textarea>
-<p id="reflection-print" class="print-only"></p><div class="actions"><button type="button" id="print-result">Зберегти результат у PDF</button><button type="button" id="final-download">Завантажити мою гру .py</button></div>
-<div class="tree-submit"><h3>🎄 Ваша іменна прикраса</h3><p>Пригода завершена! Напишіть своє ім’я або псевдонім, і Буч повісить вашу прикрасу на ялинку групи.</p><label for="tree-name">Ім’я (без прізвища)</label><input id="tree-name" autocomplete="given-name" maxlength="20" placeholder="Наприклад, Оля"><button type="button" id="on-tree" class="gold">На ялинку</button><p class="small" id="tree-submit-status" role="status"></p></div>
+<label for="reflection">Коротка рефлексія</label><textarea id="reflection" rows="3" maxlength="600" placeholder="Тепер я можу пояснити, як…"></textarea>
+<p id="reflection-print" class="print-only"></p>
+<div class="tree-submit"><h3>Підсумковий звіт</h3><label for="tree-name">Ім’я або псевдонім (без прізвища)</label><input id="tree-name" autocomplete="given-name" maxlength="20" placeholder="Наприклад, Оля">
+<div class="actions"><button type="button" id="print-result" class="gold">Завантажити звіт PDF</button><button type="button" id="final-download">Завантажити мою гру .py</button></div>
+<p class="small" id="report-status" role="status"></p>
+<div id="reward-actions" hidden><h3>🎁 Сюрприз від Буча!</h3><p>Ви завершили пригоду. Додайте свою іменну прикрасу до спільної ялинки.</p><div id="tree-join"><label for="tree-group">Групове посилання або код</label><input id="tree-group" placeholder="Посилання від викладачки"><button id="tree-connect" type="button">Приєднатися</button></div><button type="button" id="on-tree" class="gold" hidden disabled>Прикрасити ялинку</button><button type="button" id="see-tree" class="green" hidden>Переглянути ялинку</button><p class="small" id="tree-submit-status" role="status"></p></div></div>
 </section>
-<section class="finish group-tree" id="group-tree"><p class="eyebrow">НАША КОМАНДА</p><div class="spread"><h2>Спільна ялинка групи</h2><strong id="tree-count">0 прикрас</strong></div><p>Кожна іменна кулька — одна завершена різдвяна пригода. Об'єднаймо наші роботи!</p>
-<div id="tree-join"><label for="tree-group">Групове посилання або код</label><input id="tree-group" placeholder="Посилання від викладачки"><button id="tree-connect" type="button">Приєднатися</button></div>
+<section class="finish group-tree" id="group-tree" hidden><p class="eyebrow">НАША КОМАНДА</p><div class="spread"><h2>Спільна ялинка групи</h2><strong id="tree-count">0 прикрас</strong></div><p>Кожна іменна кулька — одна завершена різдвяна пригода. Об'єднаймо наші роботи!</p>
+
 <p id="tree-live" role="status" class="small">Відкрийте посилання своєї групи.</p><canvas id="tree-picture" width="1000" height="1120" aria-label="Спільна ялинка з іменними прикрасами"></canvas><ul id="tree-names" aria-label="Імена на ялинці"></ul><div class="actions"><button type="button" id="tree-code" disabled>Завантажити код ялинки .py</button><button type="button" id="tree-pdf" class="gold" disabled>Завантажити картинку PDF</button></div><p class="small">Python-код створює текстову (ASCII) ялинку з іменами без імпорту бібліотек. PDF містить кольорову ялинку. Імена видно тільки за груповим посиланням; не вводьте прізвище.</p></section>
 <footer><p>Python Start • Різдвяна майстерня Буча</p><button type="button" id="reset">Почати знову</button></footer>
-</main><script src="missions.js" defer></script><script src="app.js" defer></script><script src="group-tree.js?v=fir-20261223" defer></script></body></html>
+</main><script src="missions.js" defer></script><script src="app.js" defer></script><script src="group-tree.js?v=reward-20261223" defer></script></body></html>
