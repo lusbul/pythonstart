@@ -6,6 +6,24 @@ import ast, builtins, contextlib, io, json, random, types
 def classroom_run(source, scenario_json):
     scenario=json.loads(scenario_json)
     tree=ast.parse(source, filename="christmas.py")
+    # Structural equality ignores indentation formatting, comments and quote choice.
+    same_hint=False
+    def structural(t):
+        return ast.dump(t,include_attributes=False)
+    for ref in scenario.get("hint_refs",[])[:3]:
+        try:
+            if structural(tree)==structural(ast.parse(ref)):
+                same_hint=True
+        except (SyntaxError,ValueError,TypeError):
+            pass
+    fragment=scenario.get("hint_fragment","")
+    if fragment:
+        try:
+            body=ast.parse(fragment).body
+            if body and len(tree.body)>=len(body) and [structural(n) for n in tree.body[-len(body):]]==[structural(n) for n in body]:
+                same_hint=True
+        except (SyntaxError,ValueError,TypeError):
+            pass
     for node in ast.walk(tree):
         if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
             raise ValueError("У цьому редакторі доступні лише звичайні навчальні атрибути.")
@@ -51,7 +69,7 @@ def classroom_run(source, scenario_json):
     except Exception as exc:
         error=type(exc).__name__ + ": " + str(exc)
     values={k:ns.get(k) for k in ("glow","tries","secret","clue","found") if isinstance(ns.get(k),(str,int,list))}
-    return json.dumps(dict(output=out.getvalue(),error=error,values=values,functions=functions,prompts=prompts,randint=used,defs=[n.name for n in tree.body if isinstance(n,ast.FunctionDef)],hasfor=any(isinstance(n,ast.For) for n in ast.walk(tree)),haswhile=any(isinstance(n,ast.While) for n in ast.walk(tree))),ensure_ascii=False,default=str)
+    return json.dumps(dict(output=out.getvalue(),error=error,values=values,functions=functions,prompts=prompts,randint=used,defs=[n.name for n in tree.body if isinstance(n,ast.FunctionDef)],hasfor=any(isinstance(n,ast.For) for n in ast.walk(tree)),haswhile=any(isinstance(n,ast.While) for n in ast.walk(tree)),same_hint=same_hint),ensure_ascii=False,default=str)
 `;
 self.onmessage=async ({data})=>{
   try {

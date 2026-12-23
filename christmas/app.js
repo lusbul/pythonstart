@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='pythonstart-buch-christmas-v1';
-const initial=()=>({code:'# Мій різдвяний квест\n',index:0,done:[],answers:{},inserted:[],inputs:{},before:null,reflection:''});
+const initial=()=>({code:'# Мій різдвяний квест\n',index:0,done:[],answers:{},inserted:[],inputs:{},before:null,reflection:'',references:{},entries:{}});
 let s=initial();
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.code==='string'&&saved.index>=0&&saved.index<MISSIONS.length)s={...s,...saved};}catch{}
 let undo=null,worker=null,timer=null,busy=false,pending=null,loaded=false;
@@ -43,6 +43,14 @@ function choiceMarkup(){
   $('feedback').className='small '+(a==null?'':a===m.correct?'good':'bad');
 }
 function openStage(i,focus=false){
+  s.references ||= {}; s.entries ||= {};
+  if(!s.done.includes(i)){
+    if(focus&&i>s.index&&!s.inserted.includes(i)&&!Object.hasOwn(s.entries,i))s.entries[i]=s.code;
+    if(!Object.hasOwn(s.references,i)&&!s.inserted.includes(i)){
+      const proposed=autofill(i,s.code);
+      if(proposed)s.references[i]=proposed;
+    }
+  }
   s.index=i;const m=MISSIONS[i];
   $('stage').textContent='ЕТАП '+String(i+1).padStart(2,'0')+' / '+MISSIONS.length;
   $('task-title').textContent=m.title;$('story').textContent=m.story;$('task').textContent=m.task;
@@ -112,13 +120,14 @@ $('scaffold').onclick=()=>{
   if(s.inserted.includes(s.index)||s.done.includes(s.index)){say('Цей етап уже додано. За потреби відредагуйте його у своєму коді.');return;}
   const c=autofill(s.index,s.code);
   if(!c){say('Не знайшов точне місце в зміненому коді. Скористайтеся підказкою й додайте рядки вручну.','bad');return;}
-  setCode(c);say('Заготовка додана. Змініть її, якщо хочете, а потім перевірте етап.','good');
+  s.references ||= {};s.references[s.index]=c;setCode(c);say('Заготовку додано. Змініть хоча б одну команду, повідомлення або малюнок і запустіть код.','good');
 };
 $('insert-logo').onclick=()=>{
   const logo=validLogo($('logo').value);
   if(!logo){say('Залиште до трьох команд print() з ASCII-текстом у лапках. Для зворотної риски в рядку пишіть дві риски.','bad');return;}
   const next=logoPatch(s.code,logo);
   if(!next){say('Не знайдено break. Вставте логотип у гілку успіху вручну.','bad');return;}
+  if(logo===validLogo(MISSIONS[8].sample)){s.references ||= {};s.references[s.index]=next;}
   setCode(next);say('Логотип вставлено перед break. Перевірте перемогу й невдачу.','good');
 };
 $('copy-prompt').onclick=async()=>{try{await navigator.clipboard.writeText(promptText);say('Запит скопійовано. Скопіюйте відповідь ШІ в поле логотипа.','good');}catch{say('Виділіть текст запиту й скопіюйте його вручну.');}};
@@ -148,7 +157,7 @@ function execute(code,tests){
   return new Promise((resolve,reject)=>{
     try{
       if(!worker){
-        worker=new Worker('worker.js');
+        worker=new Worker('worker.js?v=own-change-20261223');
         worker.onmessage=({data})=>{
           if(!pending)return;
           if(data.ready){loaded=true;clearTimeout(timer);say('Виконую код…');timer=setTimeout(()=>pending?.reject(new Error('Перевищено час виконання. Перевірте умову циклу.')),5000);return;}
@@ -171,9 +180,13 @@ async function run(){
     clearTimeout(timer);pending=null;busy=false;paintProgress();syncButtons();
   }
   try{
-    const res=await execute(code,[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n')}]);
+    const refs=s.done.includes(i)?[]:[s.references?.[i],s.entries?.[i]].filter(v=>typeof v==='string'&&v.length<=15000);
+    let fragment='';
+    if(!s.done.includes(i)&&i<6)fragment=i===3?MISSIONS[i].sample.split('\n').slice(2).join('\n'):MISSIONS[i].sample;
+    const res=await execute(code,[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n'),hint_refs:refs,hint_fragment:fragment}]);
     $('output').textContent=res.map(r=>(r.output||'(без виведення)')+(r.error?'\n'+r.error:'')).join('\n\n');
     if(res.some(r=>r.error)){say('Виправте помилку, показану в консолі.','bad');completed();return;}
+    if(!s.done.includes(i)&&res.some(r=>r.same_hint)){say('Код працює! Додайте власну зміну до заготовки: наприклад, змініть повідомлення, малюнок або додайте команду. Потім запустіть ще раз.','bad');completed();return;}
     if(s.code!==code){say('Код змінився під час запуску. Запустіть ще раз.','bad');completed();return;}
     if(!s.done.includes(i))s.done.push(i);
     if(s.done.length===MISSIONS.length)$('finish').hidden=false;
