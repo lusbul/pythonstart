@@ -3,9 +3,10 @@
 const el=id=>document.getElementById(id);
 const API='https://pohon-turtle-tree.lus0561.chatgpt.site/api/start-tree';
 const keyValid=x=>/^[a-f0-9]{48}$/.test(x||'');
+const OPEN_GROUP='christmas-start-2026';
 const parsed=new URLSearchParams(location.hash.slice(1)).get('group');
-let group=keyValid(parsed)?parsed:'';
-try{if(!group)group=sessionStorage.getItem('buch-first-year-group')||'';}catch{}
+let group=keyValid(parsed)?parsed:OPEN_GROUP;
+const groupValid=x=>keyValid(x)||x===OPEN_GROUP;
 let token='';try{token=localStorage.getItem('buch-first-year-device')||'';}catch{}
 if(!keyValid(token)){token=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('buch-first-year-device',token)}catch{}}
 let works=[],connected=false,loading=false,poll=null;
@@ -50,35 +51,30 @@ function syncReward(){
  el('reward-actions').hidden=!ok;
  el('tree-name').readOnly=ok;
  if(ok)el('tree-name').value=s.rewardReport.name;
- el('tree-join').hidden=!ok||connected||keyValid(group);
  el('on-tree').hidden=!ok||!!mine;
- el('on-tree').disabled=!ok||!connected||posting||!!mine;
+ el('on-tree').disabled=!ok||posting||!!mine;
  el('see-tree').hidden=!ok||!mine;
  if(!directView&&(!ok||!mine))el('group-tree').hidden=true;
  if(ok&&mine){el('tree-submit-status').textContent='Ваша прикраса вже на ялинці. Додати другу не можна.';}
  else if(ok&&connected)el('tree-submit-status').textContent='Можете додати одну іменну прикрасу.';
- else if(ok&&!keyValid(group))el('tree-submit-status').textContent='Приєднайтеся за груповим посиланням від викладачки.';
+ else if(ok)el('tree-submit-status').textContent='Натисніть, щоб додати прикрасу. Якщо немає інтернету, спробуйте ще раз.';
 }
 async function refresh(){
- if(!keyValid(group)||posting||(!directView&&!reported()))return;
+ if(!groupValid(group)||posting||(!directView&&!reported()))return;
  if(refreshPromise)return refreshPromise;
  refreshPromise=(async()=>{try{
   works=(await call()).works;connected=true;el('tree-live').textContent='Ялинка онлайн · оновлюється автоматично';
   syncReward();if(directView||(!el('group-tree').hidden&&works.some(w=>w.mine)))draw();
- }catch(e){connected=false;syncReward();el('tree-submit-status').textContent=e.message;el('tree-live').textContent=e.message;if(reported())el('tree-join').hidden=false}
+ }catch(e){connected=false;syncReward();el('tree-submit-status').textContent=e.message;el('tree-live').textContent=e.message;}
  finally{refreshPromise=null}})();return refreshPromise;
 }
 function connect(value){
- let k=value.trim();if(!keyValid(k)){try{k=new URLSearchParams(new URL(k).hash.slice(1)).get('group')}catch{}}
- if(!keyValid(k)){el('tree-submit-status').textContent='Потрібне групове посилання від викладачки.';return}
- group=k;try{sessionStorage.setItem('buch-first-year-group',k)}catch{}
- history.replaceState(null,'','#group='+k+(directView?'&view=tree':''));
- clearInterval(poll);refresh();poll=setInterval(refresh,7000);
+ if(!groupValid(value))return;
+ group=value;clearInterval(poll);refresh();poll=setInterval(refresh,7000);
 }
-el('tree-connect').onclick=()=>connect(el('tree-group').value);
 el('see-tree').onclick=()=>{if(reported()&&works.some(w=>w.mine))reveal()};
 el('on-tree').onclick=async()=>{
- const status=el('tree-submit-status');if(!reported()||!keyValid(group)||posting)return;
+ const status=el('tree-submit-status');if(!reported()||!groupValid(group)||posting)return;
  if(works.some(w=>w.mine)){syncReward();reveal();return}
  posting=true;el('on-tree').disabled=true;
  try{
@@ -114,7 +110,7 @@ el('print-result').onclick=()=>{
  try{
   const file=pdf(reportCanvas(name));download(file,'zvit-rizdviana-maisternia.pdf');
   s.rewardReport={name};save();syncReward();el('report-status').textContent='Звіт підготовлено та розпочато завантаження. Сюрприз відкрито!';
-  if(keyValid(group))connect(group);el('reward-actions').scrollIntoView({behavior:'smooth',block:'center'});
+  if(groupValid(group))connect(group);el('reward-actions').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){el('report-status').textContent='Не вдалося сформувати PDF. Спробуйте ще раз.'}
 };
 el('reset').addEventListener('click',()=>{setTimeout(()=>{if(!reported()&&!directView){clearInterval(poll);connected=false;works=[];el('report-status').textContent='';el('tree-name').value='';}syncReward()},0)});
@@ -124,5 +120,5 @@ function pdf(canvas=cn){const jpeg=Uint8Array.from(atob(canvas.toDataURL('image/
 el('tree-pdf').onclick=()=>download(pdf(),'yalynka-grupy.pdf');
 fir.onload=()=>{firReady=true;firSettled=true;if(!el('group-tree').hidden)draw()};fir.onerror=()=>{firSettled=true;if(!el('group-tree').hidden)draw()};fir.src='real-fir.webp';
 syncReward();if(directView){el('group-tree').hidden=false;draw();requestAnimationFrame(()=>el('group-tree').scrollIntoView({block:'start'}))}
-if(keyValid(group)&&(directView||reported()))connect(group);
+if(groupValid(group)&&(directView||reported()))connect(group);
 })();
