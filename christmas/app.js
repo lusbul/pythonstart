@@ -157,7 +157,7 @@ const picture=r=>{
 const suites=[
   [[{input:[]}],([a])=>lines(a).length>=4&&lines(a).slice(0,3).every(l=>/^[\x20-\x7e]+$/.test(l))&&lines(a).slice(0,3).some(l=>l.includes('*')), 'Потрібні три рядки ASCII-малюнка зі зірочкою * і рядок назви.'],
   [[inp(3),inp(1)],([a,b])=>a.values.glow===6&&b.values.glow===2&&has(a,'заряд')&&has(a,'Оля'), 'Перевірте glow = candles * 2 і виведення імені та заряду.'],
-  [[inp(0),inp(1),inp(3)],rs=>new Set(rs.map(r=>lines(r).at(-1))).size===3&&rs.every(r=>lines(r).length>=6),'Для 0, 1 і 3 свічок останні повідомлення мають відрізнятися.'],
+  [[inp(0),inp(1),inp(3)],rs=>rs.every((r,i)=>r.values.glow===[0,2,6][i])&&new Set(rs.map(r=>lines(r).at(-1).trim().replace(/\d+/g,'#').toLowerCase())).size===3,'Для 0, 1 і 3 свічок перевірте заряд і три різні повідомлення про стан ліхтаря.'],
   [[inp(3),inp(0)],([a,b])=>a.values.glow===4&&b.values.glow===0&&a.randint.some(x=>x[0]===0&&x[1]===2),'За вітру 2 залишок після 3 свічок дорівнює 4, після 0 свічок — 0.'],
   [[inp(3)],([a])=>a.hasfor&&lines(a).includes('****'),'За залишку 4 потрібен цикл for, який виводить **** одним рядком.'],
   [[success(),fail(),noLight()],([a,b,c])=>a.haswhile&&win(a)&&a.prompts.length===3&&lose(b)&&b.values.tries===0&&lose(c)&&c.prompts.length===2,'Перевірте успіх, три помилки, а також відсутність запиту слова без світла.'],
