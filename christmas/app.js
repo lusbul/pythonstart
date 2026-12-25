@@ -10,7 +10,33 @@ $('prompt').textContent=promptText;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}};
 const say=(msg,kind='')=>{$('status').textContent=msg;$('status').className=kind;};
 const tidy=t=>t.replace(/\r\n?/g,'\n').trimEnd();
-const MINI=[["Майстерня Буча","Напишіть власну назву майстерні","Наприклад: Майстерня зірок"],["заряд:","Змініть підпис заряду","Наприклад: Енергія:"],["Світла багато!","Змініть повідомлення про великий заряд","Наприклад: Ліхтар сяє!"],["Вітер:","Змініть повідомлення про вітер","Наприклад: Порив вітру:"],["*","Оберіть інший символ для вогників","Наприклад: +"],["Спроб лишилось:","Змініть повідомлення про спроби","Наприклад: Залишилося спроб:"],["Записка:","Змініть підпис секретної записки","Наприклад: Таємне послання:"],["Знахідки:","Змініть назву списку знахідок","Наприклад: Мої скарби:"],["( o.o )","Змініть мордочку ASCII-котика","Наприклад: ( ^.^ )"],["Майстерня Буча","Змініть назву, яку виводить функція","Наприклад: Майстерня друзів"],["Залишок:","Змініть підпис результату обчислення","Наприклад: Залишок світла:"]];
+const MINI=[
+  ["Майстерня Буча","Порада: змініть рядок print() із назвою або один цілий рядок малюнка. Запустіть і перевірте вивіску."],
+  ["заряд:","Порада: змініть рядок, який виводить заряд, наприклад додайте до повідомлення власні слова. Перевірте результат із різною кількістю свічок."],
+  ["Світла багато!","Порада: зверніть увагу на блок if / elif / else. Перепишіть одне повідомлення своїми словами, перевірте 0 і 3 свічки."],
+  ["Вітер:","Порада: змініть рядок виведення сили вітру та залишку або інший рядок цього блоку. Переконайтесь, що заряд не від’ємний."],
+  ["*","Порада: змініть рядок print() у циклі for: придумайте інший візерунок щонайменше з двох символів. Вогники мають бути в одному рядку."],
+  ["Спроб лишилось:","Порада: змініть рядок повідомлення про спроби або успіх у циклі while. Перевірте правильне й неправильне слово."],
+  ["Записка:","Порада: напишіть власний підпис записки у print() або змініть інший рядок. Перевірте слово з великими літерами й пробілами."],
+  ["Знахідки:","Порада: змініть рядок виведення списку found або його оформлення. Перевірте список після перемоги."],
+  ["( o.o )","Порада: придумайте власний рядок ASCII-логотипа або замініть один print() цілим новим малюнком. Перевірте гілку успіху."],
+  ["Майстерня Буча","Порада: змініть рядок у функції show_intro(), наприклад вивіску чи повідомлення. Перевірте виклик функції."],
+  ["Залишок:","Порада: зверніть увагу на after_wind() і рядок виведення залишку. Перепишіть повідомлення або інший рядок та перевірте 0 і 3 свічки."]
+];
+let miniAnchor=null;
+function miniLine(){
+  const needle=JSON.stringify(MINI[s.index][0]);
+  const lines=s.code.split('\n');
+  let at=lines.findIndex(line=>line.includes(needle));
+  if(at<0&&miniAnchor&&lines[miniAnchor.at]===miniAnchor.line)at=miniAnchor.at;
+  if(at>=0)miniAnchor={at,line:lines[at]};
+  return {lines,at};
+}
+function refreshMini(){
+  const {lines,at}=miniLine();
+  $('mini-change').value=at<0?'':lines[at].trimStart();
+  $('mini-change').placeholder=at<0?'Спочатку вставте повний приклад або змініть код у редакторі':'Введіть власний рядок Python';
+}
 const marker=i=>'# Етап '+(i+1);
 const append=(code,i,fragment)=>tidy(code)+'\n\n'+marker(i)+'\n'+fragment+'\n';
 function syncButtons(){
@@ -52,11 +78,11 @@ function openStage(i,focus=false){
       if(proposed)s.references[i]=proposed;
     }
   }
-  s.index=i;const m=MISSIONS[i];
+  s.index=i;miniAnchor=null;const m=MISSIONS[i];
   $('stage').textContent='ЕТАП '+String(i+1).padStart(2,'0')+' / '+MISSIONS.length;
   $('task-title').textContent=m.title;$('story').textContent=m.story;$('task').textContent=m.task;
   $('question').textContent='Самоперевірка (необов’язково): '+m.q;$('hint').textContent=m.hint;$('sample').textContent=m.sample;
-  const [target,guide,placeholder]=MINI[i];$('mini-guide').textContent=guide+'.';$('mini-change').value='';$('mini-change').placeholder=placeholder;
+  $('mini-guide').textContent=MINI[i][1];refreshMini();
   $('help').open=false;$('ai').hidden=i!==8;$('code').value=s.code;$('stdin').value=s.inputs[i]??m.stdin;
   $('reflection').value=s.reflection;
   $('inputtip').textContent=i===0?'Для вивіски вхідні дані не потрібні.':'Використовуйте ціле число від 0 до 5 для свічок. Порожній рядок між відповідями означає натискання Enter.';
@@ -69,7 +95,7 @@ function setCode(c,mark=true){
   undo={code:s.code,inserted:[...s.inserted]};
   s.code=c; $('code').value=c;
   if(mark&&!s.inserted.includes(s.index))s.inserted.push(s.index);
-  save();syncButtons();
+  refreshMini();save();syncButtons();
 }
 function appendBeforeBreak(code,text){
   const match=code.match(/^([ \t]+)break[ \t]*(?:#.*)?$/m);
@@ -124,19 +150,19 @@ $('full-example').onclick=()=>{
     s.references ||= {};s.references[i]=code;
     setCode(code);
     $('stdin').value=MISSIONS[i].stdin;s.inputs[i]=MISSIONS[i].stdin;save();
-    say('Готовий приклад вставлено. Впишіть власний текст або змініть код у редакторі.','good');
+    say('Готовий код вставлено в редактор. Змініть хоча б один рядок за порадою або на свій розсуд, а потім запустіть програму.','good');
     $('mini-change').focus();
   }catch(e){say(e.message,'bad');}
 };
 $('apply-mini').onclick=()=>{
-  const i=s.index,[target,guide]=MINI[i],replacement=$('mini-change').value.trim();
-  if(!replacement||replacement===target){say('Впишіть інший власний текст або символ.','bad');return;}
-  let code=s.code,needle=JSON.stringify(target);
-  if(!code.includes(needle)){
-    say('Не знайдено цей рядок у вашому коді. Змініть текст вручну або вставте повний приклад.','bad');return;
+  const {lines,at}=miniLine(),replacement=$('mini-change').value.trim();
+  if(at<0){say('Цей рядок не знайдено. Змініть будь-який рядок у редакторі або вставте повний приклад.','bad');return;}
+  if(!replacement||replacement===lines[at].trim()){
+    say('Перепишіть цілий рядок або змініть інший рядок у редакторі.','bad');return;
   }
-  code=code.replace(needle,()=>JSON.stringify(replacement));
-  setCode(code);
+  lines[at]=lines[at].match(/^\s*/)[0]+replacement;
+  miniAnchor={at,line:lines[at]};
+  setCode(lines.join('\n'));
   run();
 };
 function logoPatch(code,logo){
@@ -152,7 +178,7 @@ $('scaffold').onclick=()=>{
   if(s.inserted.includes(s.index)||s.done.includes(s.index)){say('Цей етап уже додано. За потреби відредагуйте його у своєму коді.');return;}
   const c=autofill(s.index,s.code);
   if(!c){say('Не знайшов точне місце в зміненому коді. Скористайтеся підказкою й додайте рядки вручну.','bad');return;}
-  s.references ||= {};s.references[s.index]=c;setCode(c);say('Заготовку додано. Змініть хоча б одну команду, повідомлення або малюнок і запустіть код.','good');
+  s.references ||= {};s.references[s.index]=c;setCode(c);say('Заготовку додано. Змініть зміст хоча б одного рядка і запустіть код.','good');
 };
 $('insert-logo').onclick=()=>{
   const logo=validLogo($('logo').value);
@@ -163,7 +189,7 @@ $('insert-logo').onclick=()=>{
   setCode(next);say('Логотип вставлено перед break. Перевірте перемогу й невдачу.','good');
 };
 $('copy-prompt').onclick=async()=>{try{await navigator.clipboard.writeText(promptText);say('Запит скопійовано. Скопіюйте відповідь ШІ в поле логотипа.','good');}catch{say('Виділіть текст запиту й скопіюйте його вручну.');}};
-$('undo').onclick=()=>{if(!undo)return;s.code=undo.code;s.inserted=undo.inserted;undo=null;$('code').value=s.code;save();syncButtons();say('Вставку скасовано.');};
+$('undo').onclick=()=>{if(!undo)return;s.code=undo.code;s.inserted=undo.inserted;undo=null;$('code').value=s.code;refreshMini();save();syncButtons();say('Вставку скасовано.');};
 $('code').addEventListener('input',()=>{s.code=$('code').value;undo=null;save();syncButtons();});
 $('stdin').addEventListener('input',()=>{s.inputs[s.index]=$('stdin').value;save();});
 $('code').addEventListener('keydown',e=>{if(e.key==='Escape'){ $('run').focus();return;}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('run').click();}});
@@ -189,7 +215,7 @@ function execute(code,tests){
   return new Promise((resolve,reject)=>{
     try{
       if(!worker){
-        worker=new Worker('worker.js?v=own-change-20261223');
+        worker=new Worker('worker.js?v=own-line-20261225');
         worker.onmessage=({data})=>{
           if(!pending)return;
           if(data.ready){loaded=true;clearTimeout(timer);say('Виконую код…');timer=setTimeout(()=>pending?.reject(new Error('Перевищено час виконання. Перевірте умову циклу.')),5000);return;}
@@ -216,7 +242,7 @@ async function run(){
     const res=await execute(code,[{input:$('stdin').value.replace(/\r\n?/g,'\n').split('\n'),hint_refs:refs}]);
     $('output').textContent=res.map(r=>(r.output||'(без виведення)')+(r.error?'\n'+r.error:'')).join('\n\n');
     if(res.some(r=>r.error)){say('Виправте помилку, показану в консолі.','bad');completed();return;}
-    if(!s.done.includes(i)&&res.some(r=>r.same_hint)){say('Код працює! Додайте власну зміну в будь-якому місці програми: наприклад, змініть повідомлення, малюнок або додайте команду. Потім запустіть ще раз.','bad');completed();return;}
+    if(!s.done.includes(i)&&res.some(r=>r.same_hint)){say('Код працює! Але потрібно змістовно змінити хоча б один рядок коду. Один символ, коментар, пробіли або лапки не зараховуються. Скористайтеся порадою і запустіть ще раз.','bad');completed();return;}
     if(s.code!==code){say('Код змінився під час запуску. Запустіть ще раз.','bad');completed();return;}
     if(!s.done.includes(i))s.done.push(i);
     if(s.done.length===MISSIONS.length)$('finish').hidden=false;
