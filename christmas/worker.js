@@ -1,18 +1,50 @@
 const SOURCES=['https://cdn.jsdelivr.net/pyodide/v0.27.7/full/','https://fastly.jsdelivr.net/pyodide/v0.27.7/full/','https://unpkg.com/pyodide@0.27.7/'];
 let engine;
 const setup=String.raw`
-import ast, builtins, contextlib, io, json, random, types
+import ast, builtins, contextlib, io, json, random, types, difflib
+from collections import Counter
 
 def classroom_run(source, scenario_json):
     scenario=json.loads(scenario_json)
     tree=ast.parse(source, filename="christmas.py")
-    # Structural equality ignores indentation formatting, comments and quote choice.
+    # Canonical statements ignore comments, formatting and quote choice.
+    # One changed character on a line is not enough: rewrite a meaningful line
+    # (two or more character edits) or add/remove a meaningful statement.
     same_hint=False
     def structural(t):
         return ast.dump(t,include_attributes=False)
+    def canonical_lines(t):
+        return [line.strip() for line in ast.unparse(t).splitlines()
+                if line.strip() and line.strip() not in ("pass", "...")]
+    def at_most_one_edit(a,b):
+        if a==b:
+            return True
+        if abs(len(a)-len(b))>1:
+            return False
+        if len(a)==len(b):
+            return sum(x!=y for x,y in zip(a,b))<=1
+        if len(a)>len(b):
+            a,b=b,a
+        i=next((k for k,(x,y) in enumerate(zip(a,b)) if x!=y),len(a))
+        return a[i:]==b[i+1:]
+    def changed_lines(before,after):
+        if Counter(before)==Counter(after):
+            return False
+        for tag,i,j,k,l in difflib.SequenceMatcher(None,before,after,autojunk=False).get_opcodes():
+            if tag=="equal":
+                continue
+            if j-i!=l-k:
+                return True
+            if any(not at_most_one_edit(x,y) for x,y in zip(before[i:j],after[k:l])):
+                return True
+        return False
+    def raw_lines(text):
+        return [line.strip() for line in text.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
     for ref in scenario.get("hint_refs",[])[:3]:
         try:
-            if structural(tree)==structural(ast.parse(ref)):
+            if (not changed_lines(canonical_lines(ast.parse(ref)),canonical_lines(tree))
+                    or not changed_lines(raw_lines(ref),raw_lines(source))):
                 same_hint=True
         except (SyntaxError,ValueError,TypeError):
             pass
