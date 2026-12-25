@@ -15,7 +15,7 @@ def classroom_run(source, scenario_json):
         return ast.dump(t,include_attributes=False)
     def canonical_lines(t):
         return [line.strip() for line in ast.unparse(t).splitlines()
-                if line.strip() and line.strip() not in ("pass", "...")]
+                if len(line.strip())>1 and line.strip() not in ("pass", "...")]
     def at_most_one_edit(a,b):
         if a==b:
             return True
