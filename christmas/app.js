@@ -85,7 +85,7 @@ function openStage(i,focus=false){
   $('mini-guide').textContent=MINI[i][1];refreshMini();
   $('help').open=false;$('ai').hidden=i!==8;$('code').value=s.code;$('stdin').value=s.inputs[i]??m.stdin;
   $('reflection').value=s.reflection;
-  $('inputtip').textContent=i===0?'Для вивіски вхідні дані не потрібні.':i===2?'Якщо вводите кількість свічок — ціле число від 0 до 5 (заряд = свічки × 2). Якщо вводите заряд безпосередньо — ціле число від 0 до 10. Вводьте відповіді відповідно до свого коду, по одній на рядок.':'Використовуйте ціле число від 0 до 5 для кількості свічок; це дає заряд від 0 до 10. Порожній рядок між відповідями означає натискання Enter.';
+  $('inputtip').textContent=m.inputtip;
   $('finish').hidden=s.done.length!==MISSIONS.length;
   $('output').textContent='Тут з’явиться результат запуску.';say('');
   choiceMarkup();paintProgress();syncButtons();save();
