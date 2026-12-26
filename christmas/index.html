@@ -12,7 +12,7 @@
 <section class="path" aria-labelledby="path-title"><div class="spread"><h2 id="path-title">Стежка пригоди</h2><strong id="count">0 / 11</strong></div><progress id="progress" value="0" max="11" aria-label="Виконано етапів"></progress><ol id="steps" aria-label="Етапи"></ol>
 <p class="small">На наступному етапі ваш код залишається. Прогрес зберігається в цьому браузері.</p></section>
 <section id="practice" class="work" aria-labelledby="task-title">
-<div class="task"><p class="eyebrow" id="stage"></p><h2 id="task-title" tabindex="-1"></h2><p id="story"></p><p id="task"></p>
+<div class="task"><p class="eyebrow" id="stage"></p><h2 id="task-title" tabindex="-1"></h2><p id="story"></p><p id="task" style="white-space:pre-line"></p>
 <fieldset id="prediction"><legend id="question"></legend><div id="choices"></div><p id="feedback" class="small" role="status"></p></fieldset>
 <section id="ai" class="extra" hidden><h3>Вайбкодінг або власний ескіз</h3><p id="prompt"></p><button type="button" id="copy-prompt">Копіювати запит для ШІ</button>
 <label for="logo">Ваші команди print() з ASCII-логотипом</label>
@@ -24,9 +24,9 @@
 <div class="workspace">
 <label for="code" class="editor-title"><strong>Редактор Python</strong><code>christmas.py</code></label>
 <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" rows="18"></textarea>
-<label for="stdin">Вхідні дані для <code>input()</code> <span class="small">Одна відповідь у рядку</span></label>
-<textarea id="stdin" rows="4" spellcheck="false"></textarea>
-<p id="inputtip" class="small"></p>
+<label for="stdin">Вхідні дані для <code>input()</code> <span class="small">Кожна відповідь — з нового рядка</span></label>
+<p id="inputtip" class="small" style="white-space:pre-line"></p>
+<textarea id="stdin" rows="5" spellcheck="false" aria-describedby="inputtip" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
 <p class="small">3. Запустіть програму й перевірте результат. Зараховується будь-яка змістовна зміна хоча б одного рядка, якщо код працює.</p><div class="actions"><button id="run" type="button" class="gold">▶ Запустити й зарахувати</button><button id="grade" type="button" class="green" hidden>Перевірити етап</button><button id="stop" type="button" hidden>Зупинити</button></div>
 <p id="status" role="status"></p><p class="outlabel" id="output-label">Консоль</p><pre id="output" tabindex="0" aria-labelledby="output-label">Тут з’явиться результат запуску.</pre>
 <div class="actions end"><button id="download" type="button">Завантажити .py</button><button id="undo" type="button" disabled>Скасувати вставку</button><button id="next" type="button" class="gold" disabled>Далі →</button></div>
@@ -44,4 +44,4 @@
 
 <p id="tree-live" role="status" class="small">Відкрийте посилання своєї групи.</p><canvas id="tree-picture" width="1000" height="1120" aria-label="Спільна ялинка з іменними прикрасами"></canvas><ul id="tree-names" aria-label="Імена на ялинці"></ul><div class="actions"><button type="button" id="tree-code" disabled>Завантажити код ялинки .py</button><button type="button" id="tree-pdf" class="gold" disabled>Завантажити картинку PDF</button></div><p class="small">Python-код створює текстову (ASCII) ялинку з іменами без імпорту бібліотек. PDF містить кольорову ялинку. Не вводьте прізвище. Спільні імена доступні учасникам після додавання прикраси.</p></section>
 <footer><p>Python Start • Різдвяна майстерня Буча</p><button type="button" id="reset">Почати знову</button></footer>
-</main><script src="missions.js?v=clear-20261226" defer></script><script src="app.js?v=clear-20261226" defer></script><script src="group-tree.js?v=nocode-20261223" defer></script></body></html>
+</main><script src="missions.js?v=clarity-20261226-2" defer></script><script src="app.js?v=clarity-20261226-2" defer></script><script src="group-tree.js?v=nocode-20261223" defer></script></body></html>
