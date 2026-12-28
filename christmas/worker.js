@@ -1,7 +1,7 @@
 const SOURCES=['https://cdn.jsdelivr.net/pyodide/v0.27.7/full/','https://fastly.jsdelivr.net/pyodide/v0.27.7/full/','https://unpkg.com/pyodide@0.27.7/'];
 let engine;
 const setup=String.raw`
-import ast, builtins, contextlib, io, json, random, types, difflib
+import ast, builtins, contextlib, io, json, random, types, difflib, sys
 from collections import Counter
 
 def classroom_run(source, scenario_json):
@@ -93,15 +93,26 @@ def classroom_run(source, scenario_json):
     out=Console()
     error=""
     functions={}
+    calls=set()
+    def trace_calls(frame, event, arg):
+        if event=="call" and frame.f_globals is ns and frame.f_code.co_name!="<module>":
+            calls.add(frame.f_code.co_name)
     try:
         with contextlib.redirect_stdout(out):
-            exec(compile(tree,"christmas.py","exec"),ns,ns)
+            previous_profile=sys.getprofile()
+            if scenario.get("track_calls"):
+                sys.setprofile(trace_calls)
+            try:
+                exec(compile(tree,"christmas.py","exec"),ns,ns)
+            finally:
+                if scenario.get("track_calls"):
+                    sys.setprofile(previous_profile)
         if scenario.get("function_tests") and callable(ns.get("after_wind")):
             functions["after_wind"]=[ns["after_wind"](6,2),ns["after_wind"](0,2)]
     except Exception as exc:
         error=type(exc).__name__ + ": " + str(exc)
     values={k:ns.get(k) for k in ("glow","tries","secret","clue","found") if isinstance(ns.get(k),(str,int,list))}
-    return json.dumps(dict(output=out.getvalue(),error=error,values=values,functions=functions,prompts=prompts,randint=used,defs=[n.name for n in tree.body if isinstance(n,ast.FunctionDef)],hasfor=any(isinstance(n,ast.For) for n in ast.walk(tree)),haswhile=any(isinstance(n,ast.While) for n in ast.walk(tree)),same_hint=same_hint),ensure_ascii=False,default=str)
+    return json.dumps(dict(output=out.getvalue(),error=error,values=values,functions=functions,prompts=prompts,randint=used,defs=[n.name for n in tree.body if isinstance(n,ast.FunctionDef)],hasfor=any(isinstance(n,ast.For) for n in ast.walk(tree)),haswhile=any(isinstance(n,ast.While) for n in ast.walk(tree)),same_hint=same_hint,calls=sorted(calls)),ensure_ascii=False,default=str)
 `;
 self.onmessage=async ({data})=>{
   try {
