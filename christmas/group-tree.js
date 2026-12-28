@@ -1,3 +1,4 @@
+async function roomCode(value){const code=value.replace(/\s/g,'');if(!/^\d{8}$/.test(code))throw Error('Введіть 8 цифр коду ялинки.');const r=await fetch('https://pohon-turtle-tree.lus0561.chatgpt.site/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join',course:'start',code})});if(!r.ok)throw Error(r.status===404?'Перевірте код і рік навчання.':'Спробуйте ще раз.');return (await r.json()).group}
 'use strict';
 (()=>{
 const el=id=>document.getElementById(id);
@@ -5,7 +6,7 @@ const API='https://pohon-turtle-tree.lus0561.chatgpt.site/api/start-tree';
 const keyValid=x=>/^[a-f0-9]{48}$/.test(x||'');
 const OPEN_GROUP='christmas-start-2026';
 const parsed=new URLSearchParams(location.hash.slice(1)).get('group');
-let group=keyValid(parsed)?parsed:OPEN_GROUP;
+let group=keyValid(parsed)?parsed:'';el('codeBox').hidden=!!group;
 const groupValid=x=>keyValid(x)||x===OPEN_GROUP;
 let token='';try{token=localStorage.getItem('buch-first-year-device')||'';}catch{}
 if(!keyValid(token)){token=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('buch-first-year-device',token)}catch{}}
@@ -57,7 +58,7 @@ function syncReward(){
  if(!directView&&(!ok||!mine))el('group-tree').hidden=true;
  if(ok&&mine){el('tree-submit-status').textContent='Ваша прикраса вже на ялинці. Додати другу не можна.';}
  else if(ok&&connected)el('tree-submit-status').textContent='Можете додати одну іменну прикрасу.';
- else if(ok)el('tree-submit-status').textContent='Натисніть, щоб додати прикрасу. Якщо немає інтернету, спробуйте ще раз.';
+ else if(ok)el('tree-submit-status').textContent='Введіть код своєї групи, щоб додати прикрасу.';
 }
 async function refresh(){
  if(!groupValid(group)||posting||(!directView&&!reported()))return;
@@ -74,14 +75,14 @@ function connect(value){
 }
 el('see-tree').onclick=()=>{if(reported()&&works.some(w=>w.mine))reveal()};
 el('on-tree').onclick=async()=>{
- const status=el('tree-submit-status');if(!reported()||!groupValid(group)||posting)return;
+ const status=el('tree-submit-status');if(!reported()||posting)return;
  if(works.some(w=>w.mine)){syncReward();reveal();return}
  posting=true;el('on-tree').disabled=true;
  try{
   if(refreshPromise)await refreshPromise;
-  const data=await call({name:s.rewardReport.name});works=data.works;connected=true;
+  if(!group)group=await roomCode(el('roomCode').value);const data=await call({name:s.rewardReport.name});works=data.works;connected=true;
   if(!works.some(w=>w.mine))throw Error('Прикраса ще не збережена. Спробуйте знову.');
-  syncReward();reveal();status.textContent='Готово! Ваша іменна прикраса вже на ялинці.';
+  el('codeBox').hidden=true;history.replaceState(null,'','#group='+group);connect(group);syncReward();reveal();status.textContent='Готово! Ваша іменна прикраса вже на ялинці.';
  }catch(e){status.textContent=e.message;}
  finally{posting=false;const message=status.textContent;syncReward();status.textContent=message}
 };

@@ -1,0 +1,17 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Ялинки класу · Python 1</title><style>*{box-sizing:border-box}body{margin:0;background:#082934;color:#f6faf7;font:17px/1.5 system-ui}main{max-width:620px;margin:6vh auto;padding:22px}h1{font-size:clamp(30px,6vw,42px);line-height:1.12}a{color:#ffe4a1}button,input{font:inherit;border:0;border-radius:12px;padding:12px;width:100%;margin:5px 0}button{background:#ffda88;color:#12343a;font-weight:bold;cursor:pointer}article{background:#103d46;padding:20px;border-radius:20px;margin:16px 0}strong{display:block;font-size:32px;letter-spacing:.1em}p{margin:10px 0}article button+button{background:#daf2ec}small{color:#bee1dc}</style><main><a href="./">Python 1 · Майстерня</a><h1>🎄 Ялинки моїх груп</h1><p>Створіть окрему ялинку для кожної групи. Учням надішліть код і посилання на майстерню.</p><label>Назва групи (необов’язково)<input id="titleInput" maxlength="45" placeholder="Наприклад, 7-Б"></label><button id="create">Створити нову ялинку</button><p role="status" id="statusLine"></p><section id="list"></section><small>Список зберігається у цьому браузері. Збережіть посилання для вчителя окремо й не надсилайте його дітям.</small></main><script>
+const $=id=>document.getElementById(id),course='start',base=new URL('./',location.href).href,key='teacher-trees-'+course;
+let items=[];try{items=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function render(){
+$('list').replaceChildren();
+for(const x of items){
+const card=document.createElement('article'),add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;card.append(e);return e};
+add('b',x.name);add('p','Код для учнів');add('strong',x.code);
+const copy=(label,msg)=>{const btn=add('button',label);btn.onclick=async()=>{try{await navigator.clipboard.writeText(msg);btn.textContent='Скопійовано';setTimeout(()=>btn.textContent=label,1800)}catch{prompt('Скопіюйте текст',msg)}}};
+copy('Копіювати код',x.code);copy('Копіювати повідомлення для учнів','🎄 Python 1 · '+base+'\nКод ялинки '+x.code+'\nПісля створення звіту введіть код і натисніть «Прикрасити ялинку».');
+add('p','Для вчителя');add('a','Переглянути ялинку').href=x.url;copy('Зберегти посилання для себе',x.url);$('list').append(card)
+}}
+$('create').onclick=async()=>{const b=$('create');b.disabled=true;$('statusLine').textContent='Створення…';try{
+const r=await fetch('https://pohon-turtle-tree.lus0561.chatgpt.site/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course,action:'create'})});
+if(!r.ok)throw Error();const x=await r.json();items.unshift({name:$('titleInput').value.trim()||'Ялинка '+(items.length+1),code:x.code,url:base+'#group='+x.group+(course==='start'?'&view=tree':'&teacher='+x.teacher)});$('titleInput').value='';render();$('statusLine').textContent='Ялинка готова.';try{localStorage.setItem(key,JSON.stringify(items))}catch{$('statusLine').textContent='Скопіюйте посилання зараз. Браузер не зберіг список.'}
+}catch{$('statusLine').textContent='Не вдалося створити ялинку. Спробуйте ще раз.'}finally{b.disabled=false}};render()
+</script></html>
